@@ -1,0 +1,388 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123a35">
+<title>THUSA — Find skills. Hire people.</title>
+<style>
+:root{--green:#176b57;--dark:#123a35;--mint:#dff3e9;--bg:#f4f7f5;--ink:#172a26;--muted:#64736e;--line:#dce6e0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{background:var(--dark);color:white;padding:22px max(18px,calc((100% - 760px)/2))}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:24px}
+.brand span{color:#73d7a9}
+header p{margin:7px 0 0;color:#d0e4dc;font-size:13px}
+main{max-width:760px;margin:auto;padding:18px}
+.notice{background:#fff7df;border:1px solid #eadcae;padding:12px;border-radius:12px;font-size:12px;color:#68521b;margin-bottom:14px}
+nav{display:flex;gap:7px;overflow:auto;margin-bottom:16px}
+nav button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#e4ece7;color:var(--ink);font-weight:650;cursor:pointer;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--green);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 2px 9px #183a3010}
+h2{font-size:20px;margin:0 0 5px}
+h3{font-size:16px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:13px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd9d1;border-radius:10px;background:white;font:inherit;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{margin-top:14px}
+.btn.small{padding:7px 10px;font-size:12px;margin:0}
+.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:var(--mint);color:#14513f;font-size:11px;font-weight:750}
+.worker{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.worker:last-child{border:0}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}main{padding:13px}header{padding:19px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">THUSA<span>.</span></div>
+ <p>Find skills. Hire people. Get work done.</p>
+</header>
+
+<main>
+<div class="notice">
+ <b>Development preview:</b> THUSA is under development. Real hiring and worker applications still need further security and testing.
+</div>
+
+<div class="card" id="authCard">
+ <h3>Account login</h3>
+ <p class="muted" id="authStatus">Log in or create an account to post jobs.</p>
+ <label>Email address</label>
+ <input id="authEmail" type="email" placeholder="you@example.com">
+ <label>Password</label>
+ <input id="authPassword" type="password" placeholder="At least 6 characters">
+ <div class="row">
+  <button class="btn primary" id="loginBtn">Log in</button>
+  <button class="btn" id="signupBtn">Create account</button>
+  <button class="btn hidden" id="logoutBtn">Log out</button>
+ </div>
+ <p class="muted" id="authMessage" aria-live="polite"></p>
+</div>
+
+<nav id="nav">
+ <button class="active" data-view="home">Find workers</button>
+ <button data-view="apply">Worker application</button>
+ <button data-view="post">Post a job</button>
+ <button data-view="admin">Admin review</button>
+</nav>
+
+<section id="home" class="view">
+ <div class="card">
+  <h2>Find help near you</h2>
+  <p class="muted">Search approved sample workers by service or Free State town.</p>
+  <div class="grid">
+   <div>
+    <label>Service</label>
+    <select id="filterService">
+     <option value="">All services</option>
+     <option>Painter</option><option>Gardener</option><option>Cleaner</option>
+     <option>Driver</option><option>Plumber</option><option>Builder</option>
+     <option>Electrician</option><option>Other</option>
+    </select>
+   </div>
+   <div>
+    <label>Town / area</label>
+    <input id="filterTown" placeholder="e.g. QwaQwa, Bethlehem">
+   </div>
+  </div>
+  <button class="btn primary" id="searchBtn">Search workers</button>
+ </div>
+ <div class="card">
+  <div class="row" style="justify-content:space-between">
+   <h3>Approved workers</h3><span class="pill">Free State launch</span>
+  </div>
+  <div id="workerResults"></div>
+ </div>
+ <div class="card">
+  <h3>Available jobs</h3>
+  <p class="muted">Jobs posted by employers will appear here.</p>
+  <div id="jobResults"></div>
+ </div>
+</section>
+
+<section id="apply" class="view hidden">
+ <div class="card">
+  <h2>Apply to work with THUSA</h2>
+  <p class="muted">Applications are reviewed by administrators.</p>
+  <form id="applicationForm">
+   <div class="grid">
+    <div><label>Full name</label><input name="name" required></div>
+    <div><label>Phone number</label><input name="phone" required type="tel"></div>
+   </div>
+   <div class="grid">
+    <div>
+     <label>Service category</label>
+     <select name="service" required>
+      <option value="">Choose service</option>
+      <option>Painter</option><option>Gardener</option><option>Cleaner</option>
+      <option>Driver</option><option>Plumber</option><option>Builder</option>
+      <option>Electrician</option><option>Mechanic</option>
+      <option>Moving assistance</option><option>Other</option>
+     </select>
+    </div>
+    <div><label>Town / service area</label><input name="town" required></div>
+   </div>
+   <label>Skills and experience</label>
+   <textarea name="skills" required></textarea>
+   <div class="grid">
+    <div><label>Starting price (R) — optional</label><input name="price" type="number" min="0"></div>
+    <div>
+     <label>Availability</label>
+     <select name="availability"><option>Available</option><option>Weekends</option><option>By arrangement</option></select>
+    </div>
+   </div>
+   <label>Portfolio / work examples</label>
+   <textarea name="portfolio"></textarea>
+   <p class="muted">This worker application is currently saved only on this browser. Do not enter ID numbers or sensitive documents.</p>
+   <button class="btn primary" type="submit">Submit application</button>
+  </form>
+  <p id="applyMessage" class="muted" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="post" class="view hidden">
+ <div class="card">
+  <h2>Post a job</h2>
+  <p class="muted">Tell workers what work you need done.</p>
+  <form id="jobForm">
+   <label>Job title</label>
+   <input name="title" required placeholder="e.g. Garden cleaning">
+   <label>Job description</label>
+   <textarea name="description" required placeholder="Describe the work that needs to be done"></textarea>
+   <label>Location / town</label>
+   <input name="location" required placeholder="e.g. Phuthaditjhaba">
+   <div class="grid">
+    <div><label>Payment amount (R)</label><input name="pay_amount" type="number" min="0" placeholder="e.g. 500"></div>
+    <div><label>Job date</label><input name="job_date" type="date"></div>
+   </div>
+   <button class="btn primary" type="submit">Publish job</button>
+  </form>
+  <p id="jobMessage" class="muted" aria-live="polite"></p>
+ </div>
+</section>
+
+<section id="admin" class="view hidden">
+ <div class="card">
+  <h2>Administrator review</h2>
+  <p class="muted">Local demo review panel. Administrator access control is not live yet.</p>
+  <div class="row">
+   <span class="pill" id="pendingCount">0 pending</span>
+   <span class="pill" id="approvedCount">0 approved</span>
+  </div>
+  <div id="adminApplications" style="margin-top:12px"></div>
+ </div>
+ <div class="card">
+  <h3>Invite another administrator</h3>
+  <p class="muted">Demo invitation only. No email will be sent.</p>
+  <label>Friend's email address</label>
+  <input id="inviteEmail" type="email" placeholder="friend@example.com">
+  <button class="btn primary" id="inviteBtn">Create demo invitation</button>
+  <p id="inviteMessage" class="muted"></p>
+ </div>
+</section>
+</main>
+
+<footer>THUSA · Working name · Development preview</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const THUSA_URL = 'https://ojmbkjlvdsbzgfgmtjgl.supabase.co';
+const THUSA_KEY = 'sb_publishable_L1zeg9uxMZdBNIjr90Iodw_wq7XiEmf';
+const thusaClient = window.supabase.createClient(THUSA_URL, THUSA_KEY);
+
+const KEY = 'thusa_demo_v1';
+const sample = [
+ {id:'s1',name:'Thabo Mokoena',phone:'',service:'Painter',town:'Phuthaditjhaba',skills:'Interior and exterior painting (sample profile)',price:'250',availability:'Available',status:'approved',rating:'New'},
+ {id:'s2',name:'Lerato Ndlovu',phone:'',service:'Gardener',town:'Bethlehem',skills:'Lawn care and garden maintenance (sample profile)',price:'180',availability:'Weekends',status:'approved',rating:'New'},
+ {id:'s3',name:'Mpho Dlamini',phone:'',service:'Cleaner',town:'Harrismith',skills:'Home cleaning (sample profile)',price:'150',availability:'Available',status:'approved',rating:'New'}
+];
+
+function load(){
+ try{return JSON.parse(localStorage.getItem(KEY))||{applications:[],approved:[],invites:[]}}
+ catch{return {applications:[],approved:[],invites:[]}}
+}
+function save(d){localStorage.setItem(KEY,JSON.stringify(d))}
+let db=load();
+let currentUser=null;
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function allApproved(){return [...sample,...db.approved]}
+
+function renderWorkers(){
+ const service=document.getElementById('filterService').value.toLowerCase();
+ const town=document.getElementById('filterTown').value.toLowerCase();
+ const list=allApproved().filter(w=>
+  (!service||w.service.toLowerCase()===service)&&
+  (!town||w.town.toLowerCase().includes(town))
+ );
+ document.getElementById('workerResults').innerHTML=list.length?
+ list.map(w=>`<div class="worker"><div><b>${esc(w.name)}</b><div class="muted">${esc(w.service)} · ${esc(w.town)}</div><div class="muted">${esc(w.skills)}</div><div class="muted">${w.price?'From R'+esc(w.price):'Price by arrangement'} · ${esc(w.availability||'By arrangement')}</div></div><span class="pill">${esc(w.rating||'New')}</span></div>`).join(''):
+ '<div class="empty">No matching approved workers yet.</div>';
+}
+
+function renderAdmin(){
+ const pending=db.applications.filter(a=>a.status==='pending');
+ const approved=db.applications.filter(a=>a.status==='approved');
+ document.getElementById('pendingCount').textContent=pending.length+' pending';
+ document.getElementById('approvedCount').textContent=(approved.length+sample.length)+' approved';
+ document.getElementById('adminApplications').innerHTML=pending.length?
+ pending.map(a=>`<div class="card"><b>${esc(a.name)}</b><div class="muted">${esc(a.service)} · ${esc(a.town)} · ${esc(a.phone)}</div><p class="muted">${esc(a.skills)}</p><div class="row"><button class="btn small primary" data-action="approve" data-id="${esc(a.id)}">Approve</button><button class="btn small" data-action="reject" data-id="${esc(a.id)}">Reject</button></div></div>`).join(''):
+ '<div class="empty">No applications waiting for review.</div>';
+
+ document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
+  const a=db.applications.find(x=>x.id===b.dataset.id);
+  if(!a)return;
+  a.status=b.dataset.action==='approve'?'approved':'rejected';
+  if(a.status==='approved')db.approved.push(a);
+  save(db);renderAdmin();renderWorkers();
+ });
+}
+
+async function renderJobs(){
+ const target=document.getElementById('jobResults');
+ target.innerHTML='<div class="empty">Loading jobs...</div>';
+ const {data,error}=await thusaClient.from('jobs')
+  .select('id,title,description,location,pay_amount,job_date,status')
+  .eq('status','open')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  target.innerHTML='<div class="empty">Jobs could not be loaded right now.</div>';
+  return;
+ }
+ target.innerHTML=data.length?data.map(j=>`
+  <div class="worker"><div>
+   <b>${esc(j.title)}</b>
+   <div class="muted">${esc(j.location)}</div>
+   <p>${esc(j.description)}</p>
+   <div class="muted">${j.pay_amount!=null?'Payment: R'+esc(j.pay_amount):'Payment by arrangement'}${j.job_date?' · '+esc(j.job_date):''}</div>
+  </div><span class="pill">Open</span></div>`).join(''):
+  '<div class="empty">No jobs have been posted yet.</div>';
+}
+
+async function updateAuth(){
+ const {data}=await thusaClient.auth.getSession();
+ currentUser=data.session?.user||null;
+ const status=document.getElementById('authStatus');
+ const login=document.getElementById('loginBtn');
+ const signup=document.getElementById('signupBtn');
+ const logout=document.getElementById('logoutBtn');
+
+ if(currentUser){
+  status.textContent='Logged in as '+currentUser.email;
+  login.classList.add('hidden');
+  signup.classList.add('hidden');
+  logout.classList.remove('hidden');
+ }else{
+  status.textContent='Log in or create an account to post jobs.';
+  login.classList.remove('hidden');
+  signup.classList.remove('hidden');
+  logout.classList.add('hidden');
+ }
+}
+
+document.getElementById('loginBtn').onclick=async()=>{
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ const msg=document.getElementById('authMessage');
+ if(!email||!password){msg.textContent='Enter your email and password.';return}
+ msg.textContent='Logging in...';
+ const {error}=await thusaClient.auth.signInWithPassword({email,password});
+ msg.textContent=error?error.message:'Login successful.';
+ await updateAuth();
+};
+
+document.getElementById('signupBtn').onclick=async()=>{
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ const msg=document.getElementById('authMessage');
+ if(!email||!password){msg.textContent='Enter your email and password.';return}
+ if(password.length<6){msg.textContent='Password must have at least 6 characters.';return}
+ msg.textContent='Creating account...';
+ const {data,error}=await thusaClient.auth.signUp({email,password});
+ msg.textContent=error?error.message:(data.session?'Account created and logged in.':'Account created. Check your email to confirm your account, then log in.');
+ await updateAuth();
+};
+
+document.getElementById('logoutBtn').onclick=async()=>{
+ await thusaClient.auth.signOut();
+ document.getElementById('authMessage').textContent='You have logged out.';
+ await updateAuth();
+};
+
+document.getElementById('jobForm').onsubmit=async e=>{
+ e.preventDefault();
+ const msg=document.getElementById('jobMessage');
+ if(!currentUser){
+  msg.textContent='Please log in before posting a job.';
+  return;
+ }
+ const f=new FormData(e.target);
+ const job={
+  employer_id:currentUser.id,
+  title:f.get('title'),
+  description:f.get('description'),
+  location:f.get('location'),
+  pay_amount:f.get('pay_amount')?Number(f.get('pay_amount')):null,
+  job_date:f.get('job_date')||null,
+  status:'open'
+ };
+ msg.textContent='Publishing job...';
+ const {error}=await thusaClient.from('jobs').insert(job);
+ if(error){
+  msg.textContent='Could not publish: '+error.message;
+  return;
+ }
+ msg.textContent='Your job has been published.';
+ e.target.reset();
+ await renderJobs();
+};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.view));
+ if(b.dataset.view==='admin')renderAdmin();
+ if(b.dataset.view==='home')renderJobs();
+});
+
+document.getElementById('searchBtn').onclick=renderWorkers;
+
+document.getElementById('applicationForm').onsubmit=e=>{
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const a=Object.fromEntries(f.entries());
+ a.id='a'+Date.now();
+ a.status='pending';
+ db.applications.push(a);
+ save(db);
+ e.target.reset();
+ document.getElementById('applyMessage').textContent='Application saved in this browser for administrator review.';
+ renderAdmin();
+};
+
+document.getElementById('inviteBtn').onclick=()=>{
+ const email=document.getElementById('inviteEmail').value.trim();
+ const msg=document.getElementById('inviteMessage');
+ if(!email){msg.textContent='Enter an email address first.';return}
+ db.invites.push({email,status:'demo invitation'});
+ save(db);
+ msg.textContent='Demo invitation recorded locally. No email has been sent.';
+ document.getElementById('inviteEmail').value='';
+};
+
+thusaClient.auth.onAuthStateChange(()=>{updateAuth()});
+renderWorkers();
+renderAdmin();
+updateAuth();
+renderJobs();
+</script>
+</body>
+</html>
